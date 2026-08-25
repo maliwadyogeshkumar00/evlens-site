@@ -427,3 +427,117 @@ strong { font-weight: 650; }
   .grid-3, .grid-4 { grid-template-columns: 1fr; }
   .foot-grid { grid-template-columns: 1fr; }
 }
+
+/* ============================================================
+   PREMIUM MOTION SYSTEM  (Apple/Linear-grade, GPU-only)
+   - content is fully visible without JS; motion only engages
+     once JS adds .motion to <html>
+   - all movement disabled under prefers-reduced-motion
+   ============================================================ */
+:root{
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);      /* confident arrival */
+  --ease-io:  cubic-bezier(0.77, 0, 0.175, 1);    /* on-screen movement */
+}
+
+/* --- scroll progress bar --- */
+.scroll-progress{
+  position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 100;
+  transform: scaleX(0); transform-origin: 0 50%;
+  background: linear-gradient(90deg, var(--aqua), var(--aqua-bright));
+  will-change: transform;
+}
+
+/* --- header lift on scroll --- */
+.site-header{ transition: box-shadow .35s var(--ease-out), background .35s var(--ease-out); }
+.site-header.scrolled{ box-shadow: 0 1px 0 var(--line), 0 10px 34px -20px rgba(4,10,24,.55); }
+
+/* --- scroll reveal (opt-in via .motion) --- */
+.motion .reveal{ opacity: 0; transform: translate3d(0, 20px, 0); will-change: transform, opacity; }
+.motion .reveal.is-in{
+  opacity: 1; transform: none;
+  transition: opacity .7s var(--ease-out), transform .7s var(--ease-out);
+  transition-delay: var(--rd, 0ms);
+}
+
+/* --- hero entrance (pure CSS; ends visible; disabled on reduced-motion) --- */
+@keyframes ev-rise { from{ opacity:0; transform: translate3d(0,26px,0);} to{ opacity:1; transform:none; } }
+@keyframes ev-fade { from{ opacity:0; } to{ opacity:1; } }
+@keyframes ev-float{ 0%,100%{ transform: translate3d(0,0,0);} 50%{ transform: translate3d(0,-12px,0);} }
+@keyframes ev-scan-sheen{ 0%{ transform: translateX(-120%);} 100%{ transform: translateX(120%);} }
+
+@media (prefers-reduced-motion: no-preference){
+  .hero .eyebrow{ animation: ev-rise .8s var(--ease-out) .05s both; }
+  .hero h1     { animation: ev-rise .9s var(--ease-out) .12s both; }
+  .hero p.lede { animation: ev-rise .9s var(--ease-out) .22s both; }
+  .hero-cta    { animation: ev-rise .9s var(--ease-out) .32s both; }
+  .hero-meta   { animation: ev-rise .9s var(--ease-out) .42s both; }
+  .device      { animation: ev-fade 1s var(--ease-out) .3s both, ev-float 6.5s ease-in-out 1.4s infinite; }
+  .trustbar    { animation: ev-fade 1.2s var(--ease-out) .6s both; }
+}
+
+/* --- hero mouse-tracked spotlight (pointer devices only) --- */
+.hero-glow{
+  position: absolute; top: 0; left: 0; width: 420px; height: 420px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(47,234,203,.20), transparent 62%);
+  filter: blur(28px); pointer-events: none; z-index: -1; opacity: 0;
+  transform: translate3d(60vw, 12vh, 0) translate(-50%, -50%);
+  transition: opacity .5s ease;
+}
+@media (hover: hover) and (pointer: fine){
+  .hero.spot .hero-glow{ opacity: 1; }
+}
+
+/* --- headline aqua underline draw on the emphasis line --- */
+.hero h1 em{ position: relative; }
+
+/* --- press feedback everywhere (pointer-down feel) --- */
+.btn{ transition: transform .16s var(--ease-out), background .2s ease, border-color .2s ease, box-shadow .2s ease; }
+.btn-primary{ box-shadow: 0 1px 2px rgba(4,33,28,.18), 0 10px 24px -14px rgba(18,180,158,.7); }
+.btn-primary:hover{ box-shadow: 0 2px 4px rgba(4,33,28,.2), 0 16px 34px -14px rgba(18,180,158,.85); transform: translateY(-1px); }
+.btn:active{ transform: translateY(0) scale(.975); }
+.store-badge{ transition: transform .16s var(--ease-out), background .2s ease; }
+.store-badge:hover{ transform: translateY(-1px); }
+.store-badge:active{ transform: scale(.98); }
+
+/* --- card hover: lift + aqua ring (offset+blur shadow, no flat halo) --- */
+.card{ transition: transform .3s var(--ease-out), border-color .3s var(--ease-out), box-shadow .3s var(--ease-out); }
+.card:hover{
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--aqua) 45%, var(--line));
+  box-shadow: 0 2px 4px rgba(11,20,36,.05), 0 22px 48px -24px rgba(11,20,36,.28);
+}
+.card .ic{ transition: transform .3s var(--ease-out), background .3s var(--ease-out); }
+.card:hover .ic{ transform: scale(1.06) translateY(-1px); }
+
+/* --- nav link underline grow --- */
+.nav a{ position: relative; }
+.nav a:not(.btn)::after{
+  content:""; position:absolute; left:.7rem; right:.7rem; bottom:.32rem; height:1.5px;
+  background: var(--aqua-ink); transform: scaleX(0); transform-origin: 0 50%;
+  transition: transform .28s var(--ease-out);
+}
+.nav a:not(.btn):hover::after{ transform: scaleX(1); }
+
+/* --- powertrain badge pop on hover --- */
+.pt{ transition: transform .2s var(--ease-out), border-color .2s ease; }
+.pt:hover{ transform: translateY(-2px); border-color: var(--line-strong); }
+
+/* --- spec readout sheen (device screen) --- */
+.device .screen::after{
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background: linear-gradient(105deg, transparent 40%, rgba(47,234,203,.10) 50%, transparent 60%);
+}
+@media (prefers-reduced-motion: no-preference){
+  .device .screen::after{ animation: ev-scan-sheen 5.5s ease-in-out 2s infinite; }
+}
+
+/* tier featured subtle rise */
+.tier{ transition: transform .3s var(--ease-out), box-shadow .3s var(--ease-out); }
+.tier:hover{ transform: translateY(-4px); }
+
+@media (prefers-reduced-motion: reduce){
+  .motion .reveal{ opacity: 1 !important; transform: none !important; }
+  .scroll-progress{ display: none; }
+  .hero-glow{ display: none; }
+  *{ scroll-behavior: auto !important; }
+}
